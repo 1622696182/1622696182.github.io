@@ -1,0 +1,31 @@
+name: Sync vendor assets
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download local jQuery and generate static seed
+        run: |
+          curl -fsSL https://code.jquery.com/jquery-3.7.1.min.js -o vendor/jquery-3.7.1.min.js
+          python3 - <<'PY'
+          import json
+          data = json.load(open('data/books.json', encoding='utf-8'))
+          with open('js/services/seed.js', 'w', encoding='utf-8') as f:
+              f.write('/* 由 data/books.json 自动同步的静态演示种子数据 */\n')
+              f.write('window.MX_SEED_BOOKS = ' + json.dumps(data, ensure_ascii=False, indent=2) + ';\n')
+          PY
+      - name: Commit vendor files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vendor/jquery-3.7.1.min.js js/services/seed.js
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: sync local jQuery and seed data [skip ci]"
+            git push
+          fi
