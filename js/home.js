@@ -5,61 +5,95 @@
 (function ($, window) {
   'use strict';
 
-  function cardHtml(book) {
+  function badgeClass(type) {
+    return type === '中标公示' ? 'type-win' : (type === '变更公告' ? 'type-change' : '');
+  }
+
+  function noticeCard(n) {
     var esc = window.MX.escapeHtml;
-    return '<article class="book-card" data-book-id="' + esc(book.id) + '">' +
-      '<a href="book-detail.html?id=' + encodeURIComponent(book.id) + '">' +
-        window.MX.coverHtml(book) +
-        '<h3>' + esc(book.title) + '</h3>' +
-      '</a>' +
-      '<div class="book-meta">' + esc(book.author) + ' · ' + esc(book.publisher) + '</div>' +
-      '<div class="book-rating">评分 ' + book.rating.toFixed(1) + '</div>' +
-      '<div class="book-actions">' +
-        '<a class="btn btn-plain btn-sm" href="book-detail.html?id=' + encodeURIComponent(book.id) + '">查看详情</a>' +
-        '<button type="button" class="btn btn-sm btn-fav" data-book-id="' + esc(book.id) + '">加入书架</button>' +
+    return '<article class="notice-item ' + badgeClass(n.type) + '">' +
+      '<div class="notice-head"><div>' +
+        '<h3><a href="notice-detail.html?id=' + encodeURIComponent(n.id) + '">' + esc(n.title) + '</a></h3>' +
+        '<div class="notice-meta">' +
+          '<span class="badge badge-city">' + esc(n.city) + '</span>' +
+          '<span class="badge badge-type">' + esc(n.type) + '</span>' +
+          window.MX.statusBadge(n.status) +
+          '<span>预算 <b>' + n.budget.toFixed(1) + ' 万元</b></span>' +
+          '<span>截止 ' + esc(n.deadline) + '</span>' +
+        '</div>' +
+      '</div></div>' +
+      '<p class="notice-summary">' + esc(n.summary) + '</p>' +
+      '<div class="notice-foot">' +
+        '<div class="tags">' + (n.tags || []).map(function (t) { return '<span class="chip">' + esc(t) + '</span>'; }).join('') + '</div>' +
+        '<div class="notice-actions">' +
+          '<button type="button" class="btn btn-plain btn-sm btn-preview" data-id="' + esc(n.id) + '">快速预览</button>' +
+          '<button type="button" class="btn btn-sm btn-fav" data-id="' + esc(n.id) + '">关注公告</button>' +
+        '</div>' +
       '</div>' +
     '</article>';
   }
 
-  function renderSlider(books) {
+  function renderSlider(list) {
     var esc = window.MX.escapeHtml;
-    var slides = books.slice(0, 4).map(function (book) {
-      return '<div class="slider-slide" style="background:' + book.coverGradient + '">' +
+    var bgs = [
+      'linear-gradient(120deg,#0F5FB8,#00A896)',
+      'linear-gradient(120deg,#1266C9,#0BB8A0)',
+      'linear-gradient(120deg,#0E4E96,#00BFA5)',
+      'linear-gradient(120deg,#1769C2,#17B89B)'
+    ];
+    var slides = list.slice(0, 4).map(function (n, i) {
+      return '<div class="slider-slide" style="background:' + bgs[i % bgs.length] + '">' +
         '<div class="slider-copy">' +
-          '<span class="slider-tag">本周推荐 · ' + esc(book.category) + '</span>' +
-          '<h2>' + esc(book.title) + '</h2>' +
-          '<p>' + esc(book.author) + '｜' + esc(book.summary.slice(0, 46)) + '…</p>' +
-          '<a class="btn btn-sm" href="book-detail.html?id=' + encodeURIComponent(book.id) + '">查看详情 →</a>' +
+          '<span class="slider-tag">重点雷达 · ' + esc(n.city) + ' · ' + esc(n.type) + '</span>' +
+          '<h2>' + esc(n.title) + '</h2>' +
+          '<p>预算 ' + n.budget.toFixed(1) + ' 万元　|　截止 ' + esc(n.deadline) + '　|　' + esc(n.buyer) + '</p>' +
+          '<a class="btn btn-sm" href="notice-detail.html?id=' + encodeURIComponent(n.id) + '">查看详情 →</a>' +
         '</div>' +
-        '<div class="slider-book">' + esc(book.coverSymbol) + '</div>' +
+        '<div class="slider-radar"><span class="radar-dot"></span></div>' +
       '</div>';
     }).join('');
     $('#slider-stage').html(slides);
     $('#home-slider').mxSlider({ interval: 4000, autoPlay: true });
   }
 
+  function previewModal(n) {
+    var esc = window.MX.escapeHtml;
+    $.mxModal.open({
+      title: '公告快速预览 · ' + esc(n.city),
+      content: '<p><b>' + esc(n.title) + '</b></p>' +
+        '<p>项目编号：' + esc(n.code) + '　|　类型：' + esc(n.type) + '</p>' +
+        '<p>采购人：' + esc(n.buyer) + '　|　预算：' + n.budget.toFixed(1) + ' 万元</p>' +
+        '<p>发布时间：' + esc(n.publishDate) + '　|　截止时间：' + esc(n.deadline) + '</p>' +
+        '<p style="margin-bottom:0;">' + esc(n.summary) + '</p>',
+      buttons: [
+        { text: '关闭' },
+        { text: '查看详情', primary: true, onClick: function () { location.href = 'notice-detail.html?id=' + encodeURIComponent(n.id); return true; } }
+      ]
+    });
+  }
+
   $(function () {
-    window.MX_API.getBooks().then(function (res) {
-      var books = res.data || [];
-      var hot = books.filter(function (b) { return b.isHot; });
-      var slides = hot.length >= 4 ? hot : books;
-      renderSlider(slides);
+    window.MX_API.getNotices().then(function (res) {
+      var list = res.data || [];
+      renderSlider(list.filter(function (n) { return n.isHot; }));
+      var latest = list.slice().sort(function (a, b) { return a.publishDate < b.publishDate ? 1 : -1; }).slice(0, 6);
+      $('#latest-notices').html(latest.map(noticeCard).join(''));
+      $('#soon-notices').html(list.filter(function (n) { return n.status === '即将截止'; }).map(noticeCard).join('') ||
+        '<div class="empty-state" style="padding:20px;">当前没有即将截止的公告</div>');
 
-      $('#featured-books').html((hot.length >= 4 ? hot.slice(0, 4) : books.slice(0, 4)).map(cardHtml).join(''));
-      $('#new-books').html(books.filter(function (b) { return b.isNew; }).slice(0, 4).map(cardHtml).join(''));
-
-      $('#hot-rank').html(books.slice().sort(function (a, b) { return b.rating - a.rating; }).slice(0, 5).map(function (b, i) {
-        return '<li><span class="rank-no">' + (i + 1) + '</span><div class="rank-info">' +
-          '<a href="book-detail.html?id=' + encodeURIComponent(b.id) + '"><b>' + window.MX.escapeHtml(b.title) + '</b></a>' +
-          '<span>' + window.MX.escapeHtml(b.author) + ' · ' + b.rating.toFixed(1) + '</span></div></li>';
-      }).join(''));
+      $('#stat-total').text(list.length);
+      $('#stat-new').text(list.filter(function (n) { return n.isNew; }).length);
+      $('#stat-budget').text(list.reduce(function (s, n) { return s + n.budget; }, 0).toFixed(0));
     }).catch(function (err) {
-      $('#featured-books').html('<div class="empty-state">图书加载失败：' + window.MX.escapeHtml(err.message) + '</div>');
+      $('#latest-notices').html('<div class="empty-state">公告加载失败：' + window.MX.escapeHtml(err.message) + '</div>');
     });
 
-    // 事件委托：加入书架按钮
     $('.hc-main').on('click', '.btn-fav', function () {
-      window.MX.addFavoriteWithFeedback($(this).data('book-id'));
+      window.MX.addFavoriteWithFeedback($(this).data('id'));
+    });
+    $('.hc-main').on('click', '.btn-preview', function () {
+      var id = $(this).data('id');
+      window.MX_API.getNoticeById(id).then(function (res) { previewModal(res.data); });
     });
   });
 })(jQuery, window);

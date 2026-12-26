@@ -70,11 +70,11 @@
     });
 
     $('#btn-send-code').on('click', function () {
-      $.mxModal.open({ title: '验证码已发送', content: '演示环境固定验证码：<b style="color:#A63A2E;font-size:18px;">123456</b>' });
+      $.mxModal.open({ title: '验证码已发送', content: '演示环境固定验证码：<b style="color:#157FE8;font-size:18px;">123456</b>' });
     });
 
     $('#link-forgot').on('click', function () {
-      $.mxModal.open({ title: '忘记密码', content: '课程演示环境不接入真实邮件服务。<br>请使用预置演示账号 <b>demo / 123456</b> 登录，或点击「注册新账号」创建自己的账号。' });
+      $.mxModal.open({ title: '忘记密码', content: '课程演示环境不接入真实短信服务。<br>请使用预置演示账号 <b>demo / 123456</b> 登录，或点击「注册新账号」创建自己的账号。' });
     });
 
     $('[data-demo-login]').on('click', function () {
@@ -91,7 +91,7 @@
           '<div class="field"><label>用户名（3-16 字符）</label><input type="text" id="reg-user" placeholder="请输入用户名"></div>' +
           '<div class="field"><label>密码（至少 6 位）</label><input type="password" id="reg-pwd" placeholder="请输入密码"></div>' +
           '<div class="field"><label>确认密码</label><input type="password" id="reg-pwd2" placeholder="再次输入密码"></div>' +
-          '<div id="reg-error" style="color:#A63A2E;font-size:12px;min-height:18px;"></div>',
+          '<div id="reg-error" style="color:#D95328;font-size:12px;min-height:18px;"></div>',
         buttons: [
           { text: '取消' },
           {
