@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>登录 · 墨香书屋</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="login-page" data-page="login">
+<div class="login-wrap">
+  <!-- 登录页 flex 左栏：品牌视觉区（内联 SVG，零外链图片） -->
+  <section class="login-brand">
+    <div class="brand-logo">墨</div>
+    <h1>墨香书屋</h1>
+    <div class="slogan">一卷好书，半日清欢</div>
+    <svg width="220" height="120" viewBox="0 0 220 120" fill="none" aria-hidden="true">
+      <path d="M20 100 C60 80 90 30 200 20" stroke="#FFF6E8" stroke-opacity=".75" stroke-width="2"/>
+      <path d="M30 108 C80 92 120 46 205 32" stroke="#FFF6E8" stroke-opacity=".45" stroke-width="1.5"/>
+      <rect x="66" y="42" width="88" height="56" rx="4" stroke="#FFF6E8" stroke-opacity=".8" stroke-width="2"/>
+      <line x1="110" y1="42" x2="110" y2="98" stroke="#FFF6E8" stroke-opacity=".8" stroke-width="2"/>
+      <line x1="76" y1="56" x2="100" y2="56" stroke="#FFF6E8" stroke-opacity=".6" stroke-width="2"/>
+      <line x1="76" y1="68" x2="100" y2="68" stroke="#FFF6E8" stroke-opacity=".6" stroke-width="2"/>
+      <line x1="120" y1="56" x2="144" y2="56" stroke="#FFF6E8" stroke-opacity=".6" stroke-width="2"/>
+      <line x1="120" y1="68" x2="144" y2="68" stroke="#FFF6E8" stroke-opacity=".6" stroke-width="2"/>
+      <circle cx="176" cy="36" r="12" stroke="#FFF6E8" stroke-opacity=".55" stroke-width="1.5"/>
+    </svg>
+    <div class="brand-foot">在线图书分享平台 · 《网页设计与制作》课程作业</div>
+  </section>
+
+  <!-- 登录页 flex 右栏：仿支付宝两栏式表单 -->
+  <section class="login-form">
+    <div class="login-card">
+      <h2>欢迎回来</h2>
+      <p class="login-desc">登录墨香书屋，收藏你喜爱的图书</p>
+
+      <div class="login-tabs">
+        <button type="button" class="active" data-tab="pwd">密码登录</button>
+        <button type="button" data-tab="code">验证码登录</button>
+      </div>
+
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="username">账号</label>
+          <div class="field-input">
+            <input type="text" id="username" name="username" placeholder="请输入用户名" autocomplete="username">
+          </div>
+          <div class="field-error" id="err-username"></div>
+        </div>
+
+        <div class="field" id="field-pwd">
+          <label for="password">密码</label>
+          <div class="field-input">
+            <input type="password" id="password" name="password" placeholder="请输入密码" autocomplete="current-password">
+            <button type="button" class="pwd-toggle" id="toggle-pwd">显示</button>
+          </div>
+          <div class="field-error" id="err-password"></div>
+        </div>
+
+        <div class="field hidden" id="field-code">
+          <label for="verify-code">验证码</label>
+          <div class="field-input" style="display:flex;gap:8px;">
+            <input type="text" id="verify-code" placeholder="演示验证码 123456" style="flex:1;">
+            <button type="button" class="btn btn-plain btn-sm" id="btn-send-code">获取验证码</button>
+          </div>
+          <div class="field-error" id="err-code"></div>
+        </div>
+
+        <div class="field-row">
+          <label><input type="checkbox" id="remember-me" checked> 记住我</label>
+          <a href="javascript:;" id="link-forgot">忘记密码？</a>
+        </div>
+
+        <button type="submit" class="login-submit" id="btn-login">登 录</button>
+      </form>
+
+      <div class="login-divider">其他方式</div>
+      <div style="display:flex;justify-content:center;gap:14px;">
+        <span class="btn btn-plain btn-sm" data-demo-login="1">一键体验演示账号</span>
+        <span class="btn btn-plain btn-sm" id="btn-register">注册新账号</span>
+      </div>
+
+      <div class="demo-tip">
+        演示账号：<b>demo</b>　密码：<b>123456</b><br>
+        登录后可体验「加入书架」「书评留言」等完整功能。
+      </div>
+      <div class="login-foot"><a href="index.html">← 返回首页</a></div>
+    </div>
+  </section>
+</div>
+
+<script src="vendor/jquery-3.7.1.min.js"></script>
+<script src="js/services/seed.js"></script>
+<script src="js/services/api.js"></script>
+<script src="js/plugins/jquery.mxSlider.js"></script>
+<script src="js/plugins/jquery.mxModal.js"></script>
+<script src="js/common.js"></script>
+<script src="js/login.js"></script>
+</body>
+</html>

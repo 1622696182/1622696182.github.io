@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>墨香书屋 · 在线图书分享平台</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="home">
+<div class="hc-wrap">
+  <!-- 圣杯结构区域一：header（网站名称 + Logo + 搜索 + 导航） -->
+  <header class="hc-header">
+    <div class="hc-header-top">
+      <a href="index.html" class="brand">
+        <span class="brand-logo">墨</span>
+        <span>
+          <span class="brand-title">墨香书屋</span>
+          <span class="brand-sub">让好书被看见 · 在线图书分享平台</span>
+        </span>
+      </a>
+      <form class="header-search" id="header-search-form">
+        <input type="text" id="header-search-input" placeholder="搜索书名、作者或标签…" aria-label="搜索图书">
+        <button type="submit" class="btn btn-sm">搜索</button>
+      </form>
+      <div class="header-user" id="header-user-area"></div>
+    </div>
+    <nav class="nav-bar" aria-label="主导航">
+      <a href="index.html" data-nav="home">首页</a>
+      <a href="books.html" data-nav="books">图书广场</a>
+      <a href="bookshelf.html" data-nav="bookshelf">我的书架</a>
+      <button type="button" class="nav-toggle">☰ 菜单</button>
+    </nav>
+  </header>
+
+  <!-- 圣杯结构区域二三四：left / main / right（float 三栏，clearfix 清除浮动） -->
+  <div class="hc-body clearfix">
+    <aside class="hc-left">
+      <section class="panel">
+        <h2 class="panel-title">图书分类</h2>
+        <ul class="cat-list" id="cat-list">
+          <li><a href="books.html?category=全部">全部图书 <span class="cat-count">14</span></a></li>
+          <li><a href="books.html?category=文学">文学 <span class="cat-count">3</span></a></li>
+          <li><a href="books.html?category=历史">历史 <span class="cat-count">3</span></a></li>
+          <li><a href="books.html?category=科技">科技 <span class="cat-count">3</span></a></li>
+          <li><a href="books.html?category=艺术">艺术 <span class="cat-count">2</span></a></li>
+          <li><a href="books.html?category=社科">社科 <span class="cat-count">2</span></a></li>
+          <li><a href="books.html?category=生活">生活 <span class="cat-count">1</span></a></li>
+        </ul>
+      </section>
+      <section class="panel">
+        <h2 class="panel-title">快速入口</h2>
+        <div class="quick-links">
+          <a href="books.html">▸ 逛逛图书广场</a>
+          <a href="bookshelf.html">▸ 查看我的书架</a>
+          <a href="login.html">▸ 登录 / 演示账号</a>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="left-quote">「书犹药也，善读之可以医愚。」<br>—— 刘向</div>
+      </section>
+    </aside>
+
+    <main class="hc-main">
+      <!-- 轮播图插件容器 -->
+      <section class="slider" id="home-slider" aria-label="推荐图书轮播">
+        <div class="slider-stage" id="slider-stage"></div>
+      </section>
+
+      <section class="panel" style="margin-top:18px;">
+        <h2 class="panel-title">本周精选 <small>编辑推荐 · 点击卡片查看详情</small></h2>
+        <div class="book-grid" id="featured-books"></div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">最新上架 <small>近期收录</small></h2>
+        <div class="book-grid" id="new-books"></div>
+      </section>
+    </main>
+
+    <aside class="hc-right">
+      <section class="panel">
+        <h2 class="panel-title">热门榜 TOP5</h2>
+        <ol class="rank-list" id="hot-rank"></ol>
+      </section>
+      <section class="panel">
+        <h2 class="panel-title">书屋公告</h2>
+        <div class="notice-card">
+          <h4>读书日荐读</h4>
+          <p>本次课程作业以「浏览—登录—加入书架」为主线，欢迎点击任意图书体验完整交互流程。</p>
+          <p style="margin-bottom:0;">演示账号：<b>demo</b> / <b>123456</b></p>
+        </div>
+      </section>
+      <section class="panel">
+        <h2 class="panel-title">运行环境</h2>
+        <p style="font-size:12px;color:var(--ink-soft);margin:0 0 6px;">当前模式：<b class="text-cinnabar" data-mode-label>检测中…</b></p>
+        <div class="qr-placeholder">墨香书屋<br>课程演示</div>
+      </section>
+    </aside>
+  </div>
+
+  <!-- 圣杯结构区域五：footer -->
+  <footer class="hc-footer">
+    <div class="hc-footer-inner">
+      <div>《网页设计与制作》课程作业 · 学号 23140241 · 姓名 孙子清</div>
+      <div>
+        <a href="index.html">首页</a>
+        <a href="books.html">图书广场</a>
+        <a href="bookshelf.html">我的书架</a>
+        <a href="login.html">登录</a>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script src="vendor/jquery-3.7.1.min.js"></script>
+<script src="js/services/seed.js"></script>
+<script src="js/services/api.js"></script>
+<script src="js/plugins/jquery.mxSlider.js"></script>
+<script src="js/plugins/jquery.mxModal.js"></script>
+<script src="js/common.js"></script>
+<script src="js/home.js"></script>
+</body>
+</html>
