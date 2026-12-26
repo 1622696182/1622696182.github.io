@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>招标公告 · 山东招标雷达</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="notices">
+<div class="hc-wrap">
+  <header class="hc-header">
+    <div class="hc-header-top">
+      <a href="index.html" class="brand">
+        <span class="brand-logo"></span>
+        <span>
+          <span class="brand-title">山东招标雷达</span>
+          <span class="brand-sub">山东16市招标信息同步推送 · 课程演示版</span>
+        </span>
+      </a>
+      <form class="header-search" id="header-search-form">
+        <input type="text" id="header-search-input" placeholder="搜索项目名称、编号、采购人…" aria-label="搜索公告">
+        <button type="submit" class="btn btn-sm">搜索</button>
+      </form>
+      <div class="header-user" id="header-user-area"></div>
+    </div>
+    <nav class="nav-bar" aria-label="主导航">
+      <a href="index.html" data-nav="home">首页</a>
+      <a href="notices.html" data-nav="notices">招标公告</a>
+      <a href="follows.html" data-nav="follows">我的关注</a>
+      <button type="button" class="nav-toggle">☰ 菜单</button>
+    </nav>
+  </header>
+
+  <div class="hc-body clearfix">
+    <aside class="hc-left">
+      <section class="panel">
+        <h2 class="panel-title">按地市筛选</h2>
+        <ul class="city-list" id="side-cities">
+          <li><a href="notices.html?city=全部">全部</a></li>
+          <li><a href="notices.html?city=济南">济南</a></li>
+          <li><a href="notices.html?city=青岛">青岛</a></li>
+          <li><a href="notices.html?city=淄博">淄博</a></li>
+          <li><a href="notices.html?city=枣庄">枣庄</a></li>
+          <li><a href="notices.html?city=东营">东营</a></li>
+          <li><a href="notices.html?city=烟台">烟台</a></li>
+          <li><a href="notices.html?city=潍坊">潍坊</a></li>
+          <li><a href="notices.html?city=济宁">济宁</a></li>
+          <li><a href="notices.html?city=泰安">泰安</a></li>
+          <li><a href="notices.html?city=威海">威海</a></li>
+          <li><a href="notices.html?city=日照">日照</a></li>
+          <li><a href="notices.html?city=临沂">临沂</a></li>
+          <li><a href="notices.html?city=德州">德州</a></li>
+          <li><a href="notices.html?city=聊城">聊城</a></li>
+          <li><a href="notices.html?city=滨州">滨州</a></li>
+          <li><a href="notices.html?city=菏泽">菏泽</a></li>
+        </ul>
+      </section>
+      <section class="panel">
+        <h2 class="panel-title">按类型筛选</h2>
+        <ul class="type-list" id="side-types">
+          <li><a href="notices.html?type=全部">全部公告</a></li>
+          <li><a href="notices.html?type=招标公告">招标公告</a></li>
+          <li><a href="notices.html?type=中标公示">中标公示</a></li>
+          <li><a href="notices.html?type=变更公告">变更公告</a></li>
+          <li><a href="notices.html?type=采购意向">采购意向</a></li>
+        </ul>
+      </section>
+    </aside>
+
+    <main class="hc-main inner-main">
+      <div class="crumb"><a href="index.html">首页</a> › 招标公告</div>
+      <section class="panel">
+        <h2 class="panel-title">招标公告库 <small id="result-count">加载中…</small></h2>
+        <div class="filter-bar" style="margin-bottom:16px;">
+          <input type="text" id="filter-q" placeholder="输入项目名称 / 编号 / 采购人" style="width:230px;">
+          <select id="filter-city">
+            <option value="全部">全部地市</option>
+            <option>济南</option><option>青岛</option><option>淄博</option><option>枣庄</option>
+            <option>东营</option><option>烟台</option><option>潍坊</option><option>济宁</option>
+            <option>泰安</option><option>威海</option><option>日照</option><option>临沂</option>
+            <option>德州</option><option>聊城</option><option>滨州</option><option>菏泽</option>
+          </select>
+          <select id="filter-type">
+            <option value="全部">全部类型</option>
+            <option>招标公告</option><option>中标公示</option><option>变更公告</option><option>采购意向</option>
+          </select>
+          <button type="button" class="btn btn-sm" id="btn-filter">筛选</button>
+          <button type="button" class="btn btn-plain btn-sm" id="btn-reset">重置</button>
+        </div>
+        <div class="notice-list" id="notices-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="hc-footer">
+    <div class="hc-footer-inner">
+      <div>《网页设计与制作》课程作业 · 学号 2410034206 · 姓名 刘艳洁</div>
+      <div><a href="index.html">首页</a><a href="notices.html">招标公告</a><a href="follows.html">我的关注</a><a href="login.html">登录</a></div>
+    </div>
+  </footer>
+</div>
+
+<script src="vendor/jquery-3.7.1.min.js"></script>
+<script src="js/services/seed.js"></script>
+<script src="js/services/api.js"></script>
+<script src="js/plugins/jquery.mxSlider.js"></script>
+<script src="js/plugins/jquery.mxModal.js"></script>
+<script src="js/common.js"></script>
+<script src="js/notices.js"></script>
+</body>
+</html>
