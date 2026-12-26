@@ -1,5 +1,5 @@
 /**
- * 墨香书屋 · 本地后端服务（零第三方依赖）
+ * 山东招标雷达 · 本地后端服务（零第三方依赖）
  * 运行：node backend/server.js  然后浏览器打开 http://localhost:3000
  * 提供静态文件服务与 REST API，数据持久化于 backend/data/*.json
  */
@@ -12,7 +12,7 @@ const crypto = require('crypto');
 
 const ROOT = path.join(__dirname, '..');
 const DATA_DIR = path.join(__dirname, 'data');
-const BOOKS_FILE = path.join(ROOT, 'data', 'books.json');
+const NOTICES_FILE = path.join(ROOT, 'data', 'bidding.json');
 const USERS_FILE = path.join(DATA_DIR, 'users.json');
 const FAVORITES_FILE = path.join(DATA_DIR, 'favorites.json');
 const COMMENTS_FILE = path.join(DATA_DIR, 'comments.json');
@@ -35,12 +35,12 @@ function ensureData() {
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
   const hash = hashPassword('123456');
   writeJson(USERS_FILE, [
-    { id: 'u_demo', username: 'demo', nickname: '书屋访客', passwordHash: hash.salt + ':' + hash.digest, createdAt: now() }
+    { id: 'u_demo', username: 'demo', nickname: '雷达用户', passwordHash: hash.salt + ':' + hash.digest, createdAt: now() }
   ]);
   touch(FAVORITES_FILE, []);
   touch(COMMENTS_FILE, [
-    { id: 'c_seed_1', bookId: 'b001', userId: 'u_demo', username: '书屋访客', content: '「境界」二字，把词的标准一下子说透了，值得反复读。', createdAt: now() },
-    { id: 'c_seed_2', bookId: 'b004', userId: 'u_demo', username: '书屋访客', content: '从这一年切入写整个帝国，视角非常巧妙。', createdAt: now() }
+    { id: 'c_seed_1', noticeId: 'n001', userId: 'u_demo', username: '雷达用户', content: '预算与截止时间信息很清楚，先关注一下这条招标公告。', createdAt: now() },
+    { id: 'c_seed_2', noticeId: 'n002', userId: 'u_demo', username: '雷达用户', content: '16 市覆盖很全，雷达订阅功能对跟踪项目很实用。', createdAt: now() }
   ]);
   touch(SESSIONS_FILE, {});
 }
@@ -142,28 +142,30 @@ async function handleApi(req, res, url) {
 
   if (method === 'OPTIONS') return json(res, 204, {});
   if (p === '/api/health' && method === 'GET') {
-    return json(res, 200, { ok: true, mode: 'node-rest', service: 'moxiang-bookstore', time: now() });
+    return json(res, 200, { ok: true, mode: 'node-rest', service: 'sd-bidding-radar', time: now() });
   }
 
-  const books = readJson(BOOKS_FILE, []);
+  const notices = readJson(NOTICES_FILE, []);
 
-  if (p === '/api/books' && method === 'GET') {
-    let list = books.slice();
-    const category = url.searchParams.get('category');
+  if (p === '/api/notices' && method === 'GET') {
+    let list = notices.slice();
+    const city = url.searchParams.get('city');
+    const type = url.searchParams.get('type');
     const q = (url.searchParams.get('q') || '').trim().toLowerCase();
-    if (category && category !== '全部') list = list.filter((b) => b.category === category);
+    if (city && city !== '全部') list = list.filter((b) => b.city === city);
+    if (type && type !== '全部') list = list.filter((b) => b.type === type);
     if (q) {
       list = list.filter((b) =>
-        [b.title, b.author, b.publisher, b.category].concat(b.tags || []).join(' ').toLowerCase().includes(q)
+        [b.title, b.code, b.buyer, b.city, b.type].concat(b.tags || []).join(' ').toLowerCase().includes(q)
       );
     }
     return json(res, 200, { data: list, total: list.length, mode: 'node-rest' });
   }
 
-  const bookMatch = p.match(/^\/api\/books\/([^/]+)$/);
-  if (bookMatch && method === 'GET') {
-    const book = books.find((b) => b.id === decodeURIComponent(bookMatch[1]));
-    return book ? json(res, 200, { data: book }) : json(res, 404, { error: '图书不存在' });
+  const noticeMatch = p.match(/^\/api\/notices\/([^/]+)$/);
+  if (noticeMatch && method === 'GET') {
+    const notice = notices.find((n) => n.id === decodeURIComponent(noticeMatch[1]));
+    return notice ? json(res, 200, { data: notice }) : json(res, 404, { error: '公告不存在' });
   }
 
   const body = (method === 'POST' || method === 'DELETE') ? await parseBody(req) : {};
@@ -219,21 +221,21 @@ async function handleApi(req, res, url) {
     }
     if (method === 'POST') {
       if (!session) return json(res, 401, { error: '请先登录' });
-      const bookId = String(body.bookId || '');
-      if (!books.some((b) => b.id === bookId)) return json(res, 404, { error: '图书不存在' });
+      const noticeId = String(body.noticeId || '');
+      if (!notices.some((n) => n.id === noticeId)) return json(res, 404, { error: '公告不存在' });
       const list = readJson(FAVORITES_FILE, []);
-      const exist = list.find((f) => f.userId === session.userId && f.bookId === bookId);
+      const exist = list.find((f) => f.userId === session.userId && f.noticeId === noticeId);
       if (exist) return json(res, 200, { data: exist, duplicated: true });
-      const item = { id: 'f_' + crypto.randomBytes(6).toString('hex'), userId: session.userId, bookId, createdAt: now() };
+      const item = { id: 'f_' + crypto.randomBytes(6).toString('hex'), userId: session.userId, noticeId, createdAt: now() };
       list.push(item);
       writeJson(FAVORITES_FILE, list);
       return json(res, 201, { data: item });
     }
     if (method === 'DELETE') {
       if (!session) return json(res, 401, { error: '请先登录' });
-      const bookId = String(body.bookId || url.searchParams.get('bookId') || '');
+      const noticeId = String(body.noticeId || url.searchParams.get('noticeId') || '');
       const list = readJson(FAVORITES_FILE, []);
-      const next = list.filter((f) => !(f.userId === session.userId && f.bookId === bookId));
+      const next = list.filter((f) => !(f.userId === session.userId && f.noticeId === noticeId));
       writeJson(FAVORITES_FILE, next);
       return json(res, 200, { ok: true, removed: list.length - next.length });
     }
@@ -241,21 +243,21 @@ async function handleApi(req, res, url) {
 
   if (p === '/api/comments') {
     if (method === 'GET') {
-      const bookId = url.searchParams.get('bookId');
+      const noticeId = url.searchParams.get('noticeId');
       let list = readJson(COMMENTS_FILE, []);
-      if (bookId) list = list.filter((c) => c.bookId === bookId);
+      if (noticeId) list = list.filter((c) => c.noticeId === noticeId);
       list.sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
       return json(res, 200, { data: list });
     }
     if (method === 'POST') {
       if (!session) return json(res, 401, { error: '请先登录' });
       const content = String(body.content || '').trim();
-      const bookId = String(body.bookId || '');
+      const noticeId = String(body.noticeId || '');
       if (content.length < 1 || content.length > 200) return json(res, 400, { error: '留言内容需为 1-200 字' });
       const list = readJson(COMMENTS_FILE, []);
       const item = {
         id: 'c_' + crypto.randomBytes(6).toString('hex'),
-        bookId, userId: session.userId,
+        noticeId, userId: session.userId,
         username: session.username, content, createdAt: now()
       };
       list.push(item);
@@ -293,7 +295,7 @@ const server = http.createServer((req, res) => {
 
 server.listen(PORT, () => {
   console.log('========================================');
-  console.log('  墨香书屋 · 本地后端已启动');
+  console.log('  山东招标雷达 · 本地后端已启动');
   console.log('  访问地址: http://localhost:' + PORT);
   console.log('  演示账号: demo / 123456');
   console.log('  按 Ctrl+C 停止服务');
