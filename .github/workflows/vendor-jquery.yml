@@ -14,7 +14,7 @@ jobs:
         run: |
           mkdir -p vendor js/services
           curl -fsSL https://code.jquery.com/jquery-3.7.1.min.js -o vendor/jquery-3.7.1.min.js || curl -fsSL https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js -o vendor/jquery-3.7.1.min.js
-          python3 -c "import json; d=json.load(open('data/books.json',encoding='utf-8')); open('js/services/seed.js','w',encoding='utf-8').write('/* 由 data/books.json 自动同步的静态演示种子数据 */\nwindow.MX_SEED_BOOKS = ' + json.dumps(d, ensure_ascii=False, indent=2) + ';\n')"
+          python3 -c "import json; d=json.load(open('data/bidding.json',encoding='utf-8')); open('js/services/seed.js','w',encoding='utf-8').write('/* 由 data/bidding.json 自动同步的静态演示种子数据 */\nwindow.MX_SEED_NOTICES = ' + json.dumps(d, ensure_ascii=False, indent=2) + ';\n')"
       - name: Commit vendor files
         run: |
           git config user.name "github-actions[bot]"

@@ -1,18 +1,18 @@
 [
   {
     "id": "c_seed_1",
-    "bookId": "b001",
+    "noticeId": "n001",
     "userId": "u_demo",
-    "username": "书屋访客",
-    "content": "「境界」二字，把词的标准一下子说透了，值得反复读。",
+    "username": "雷达用户",
+    "content": "预算与截止时间信息很清楚，先关注一下这条招标公告。",
     "createdAt": "2026-12-26T12:00:00.000Z"
   },
   {
     "id": "c_seed_2",
-    "bookId": "b004",
+    "noticeId": "n002",
     "userId": "u_demo",
-    "username": "书屋访客",
-    "content": "从这一年切入写整个帝国，视角非常巧妙。",
+    "username": "雷达用户",
+    "content": "16 市覆盖很全，雷达订阅功能对跟踪项目很实用。",
     "createdAt": "2026-12-26T12:00:00.000Z"
   }
 ]
