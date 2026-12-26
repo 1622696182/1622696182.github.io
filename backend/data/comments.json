@@ -1,0 +1,18 @@
+[
+  {
+    "id": "c_seed_1",
+    "bookId": "b001",
+    "userId": "u_demo",
+    "username": "书屋访客",
+    "content": "「境界」二字，把词的标准一下子说透了，值得反复读。",
+    "createdAt": "2026-12-26T12:00:00.000Z"
+  },
+  {
+    "id": "c_seed_2",
+    "bookId": "b004",
+    "userId": "u_demo",
+    "username": "书屋访客",
+    "content": "从这一年切入写整个帝国，视角非常巧妙。",
+    "createdAt": "2026-12-26T12:00:00.000Z"
+  }
+]
