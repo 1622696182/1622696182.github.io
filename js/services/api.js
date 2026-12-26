@@ -8,10 +8,10 @@
   'use strict';
 
   var STORE = {
-    USERS: 'mx_users',
-    FAVORITES: 'mx_favorites',
-    COMMENTS: 'mx_comments',
-    SESSION: 'mx_session'
+    USERS: 'rd_users',
+    FAVORITES: 'rd_favorites',
+    COMMENTS: 'rd_comments',
+    SESSION: 'rd_session'
   };
   var mode = 'static';
   var ready = null;
@@ -41,14 +41,14 @@
   function ensureStaticUsers() {
     var users = read(STORE.USERS, null);
     if (!users) {
-      users = [{ id: 'u_demo', username: 'demo', nickname: '书屋访客', passwordHash: simpleHash('123456') }];
+      users = [{ id: 'u_demo', username: 'demo', nickname: '雷达用户', passwordHash: simpleHash('123456') }];
       write(STORE.USERS, users);
     }
     var comments = read(STORE.COMMENTS, null);
     if (!comments) {
       comments = [
-        { id: 'c_seed_1', bookId: 'b001', userId: 'u_demo', username: '书屋访客', content: '「境界」二字，把词的标准一下子说透了，值得反复读。', createdAt: now() },
-        { id: 'c_seed_2', bookId: 'b004', userId: 'u_demo', username: '书屋访客', content: '从这一年切入写整个帝国，视角非常巧妙。', createdAt: now() }
+        { id: 'c_seed_1', noticeId: 'n001', userId: 'u_demo', username: '雷达用户', content: '预算与截止时间信息很清楚，先关注一下这条招标公告。', createdAt: now() },
+        { id: 'c_seed_2', noticeId: 'n002', userId: 'u_demo', username: '雷达用户', content: '16 市覆盖很全，雷达订阅功能对跟踪项目很实用。', createdAt: now() }
       ];
       write(STORE.COMMENTS, comments);
     }
@@ -94,35 +94,39 @@
     getMode: function () { return mode; },
     isStatic: function () { return mode === 'static'; },
 
-    getBooks: function (params) {
+    getNotices: function (params) {
       params = params || {};
       return api.init().then(function () {
         if (mode === 'node-rest') {
           var qs = [];
-          if (params.category && params.category !== '全部') qs.push('category=' + encodeURIComponent(params.category));
+          if (params.city && params.city !== '全部') qs.push('city=' + encodeURIComponent(params.city));
+          if (params.type && params.type !== '全部') qs.push('type=' + encodeURIComponent(params.type));
           if (params.q) qs.push('q=' + encodeURIComponent(params.q));
-          return request('GET', '/api/books' + (qs.length ? '?' + qs.join('&') : ''));
+          return request('GET', '/api/notices' + (qs.length ? '?' + qs.join('&') : ''));
         }
-        var list = (window.MX_SEED_BOOKS || []).slice();
-        if (params.category && params.category !== '全部') {
-          list = list.filter(function (b) { return b.category === params.category; });
+        var list = (window.MX_SEED_NOTICES || []).slice();
+        if (params.city && params.city !== '全部') {
+          list = list.filter(function (b) { return b.city === params.city; });
+        }
+        if (params.type && params.type !== '全部') {
+          list = list.filter(function (b) { return b.type === params.type; });
         }
         if (params.q) {
           var q = String(params.q).trim().toLowerCase();
           list = list.filter(function (b) {
-            return [b.title, b.author, b.publisher, b.category].concat(b.tags || []).join(' ').toLowerCase().indexOf(q) > -1;
+            return [b.title, b.code, b.buyer, b.city, b.type].concat(b.tags || []).join(' ').toLowerCase().indexOf(q) > -1;
           });
         }
         return { data: list, total: list.length, mode: mode };
       });
     },
 
-    getBookById: function (id) {
+    getNoticeById: function (id) {
       return api.init().then(function () {
-        if (mode === 'node-rest') return request('GET', '/api/books/' + encodeURIComponent(id));
-        var book = (window.MX_SEED_BOOKS || []).filter(function (b) { return b.id === id; })[0];
-        if (!book) throw new Error('图书不存在');
-        return { data: book };
+        if (mode === 'node-rest') return request('GET', '/api/notices/' + encodeURIComponent(id));
+        var notice = (window.MX_SEED_NOTICES || []).filter(function (n) { return n.id === id; })[0];
+        if (!notice) throw new Error('公告不存在');
+        return { data: notice };
       });
     },
 
@@ -173,7 +177,7 @@
       return api.init().then(function () {
         var s = api.getSession();
         localStorage.removeItem(STORE.SESSION);
-        localStorage.removeItem('mx_node_session');
+        localStorage.removeItem('rd_node_session');
         if (mode === 'node-rest' && s && s.token) {
           return request('DELETE', '/api/auth/logout', { token: s.token }).catch(function () {});
         }
@@ -199,53 +203,53 @@
       });
     },
 
-    addFavorite: function (bookId) {
+    addFavorite: function (noticeId) {
       return api.init().then(function () {
         var s = api.getSession();
         if (!s) throw new Error('请先登录');
-        if (mode === 'node-rest') return request('POST', '/api/favorites', { token: s.token, bookId: bookId });
+        if (mode === 'node-rest') return request('POST', '/api/favorites', { token: s.token, noticeId: noticeId });
         var list = read(STORE.FAVORITES, []);
-        var exist = list.filter(function (f) { return f.userId === s.userId && f.bookId === bookId; })[0];
+        var exist = list.filter(function (f) { return f.userId === s.userId && f.noticeId === noticeId; })[0];
         if (exist) return { data: exist, duplicated: true };
-        var item = { id: uid('f'), userId: s.userId, bookId: bookId, createdAt: now() };
+        var item = { id: uid('f'), userId: s.userId, noticeId: noticeId, createdAt: now() };
         list.push(item);
         write(STORE.FAVORITES, list);
         return { data: item };
       });
     },
 
-    removeFavorite: function (bookId) {
+    removeFavorite: function (noticeId) {
       return api.init().then(function () {
         var s = api.getSession();
         if (!s) throw new Error('请先登录');
-        if (mode === 'node-rest') return request('DELETE', '/api/favorites', { token: s.token, bookId: bookId });
+        if (mode === 'node-rest') return request('DELETE', '/api/favorites', { token: s.token, noticeId: noticeId });
         var list = read(STORE.FAVORITES, []);
-        write(STORE.FAVORITES, list.filter(function (f) { return !(f.userId === s.userId && f.bookId === bookId); }));
+        write(STORE.FAVORITES, list.filter(function (f) { return !(f.userId === s.userId && f.noticeId === noticeId); }));
         return { ok: true };
       });
     },
 
-    getComments: function (bookId) {
+    getComments: function (noticeId) {
       return api.init().then(function () {
         if (mode === 'node-rest') {
-          return request('GET', '/api/comments' + (bookId ? '?bookId=' + encodeURIComponent(bookId) : ''));
+          return request('GET', '/api/comments' + (noticeId ? '?noticeId=' + encodeURIComponent(noticeId) : ''));
         }
         var list = read(STORE.COMMENTS, []);
-        if (bookId) list = list.filter(function (c) { return c.bookId === bookId; });
+        if (noticeId) list = list.filter(function (c) { return c.noticeId === noticeId; });
         list.sort(function (a, b) { return a.createdAt < b.createdAt ? 1 : -1; });
         return { data: list };
       });
     },
 
-    addComment: function (bookId, content) {
+    addComment: function (noticeId, content) {
       return api.init().then(function () {
         var s = api.getSession();
         if (!s) throw new Error('请先登录');
-        if (mode === 'node-rest') return request('POST', '/api/comments', { token: s.token, bookId: bookId, content: content });
+        if (mode === 'node-rest') return request('POST', '/api/comments', { token: s.token, noticeId: noticeId, content: content });
         var text = String(content || '').trim();
         if (text.length < 1 || text.length > 200) throw new Error('留言内容需为 1-200 字');
         var list = read(STORE.COMMENTS, []);
-        var item = { id: uid('c'), bookId: bookId, userId: s.userId, username: s.username, content: text, createdAt: now() };
+        var item = { id: uid('c'), noticeId: noticeId, userId: s.userId, username: s.username, content: text, createdAt: now() };
         list.push(item);
         write(STORE.COMMENTS, list);
         return { data: item };
